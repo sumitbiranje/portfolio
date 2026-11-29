@@ -5,6 +5,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { Loader } from "@/components/Loader";
 import { Nav } from "@/components/Nav";
 import { MotionToggle } from "@/components/MotionToggle";
+import { ScrollProgress } from "@/components/ScrollProgress";
 import { Footer } from "@/components/Footer";
 import { SITE_URL, links, person } from "@/content/site";
 import "@/styles/globals.scss";
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span />
           </div>
           <div className="grain" aria-hidden="true" />
+          <ScrollProgress />
           <Nav />
           <main id="main">{children}</main>
           <Footer />

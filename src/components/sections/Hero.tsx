@@ -63,7 +63,7 @@ export const Hero = () => {
 
         <div className={styles.content}>
           <h1 id="hero-title" className={styles.name} data-name>
-            {person.firstName} <em>{person.lastName}</em>
+            <span>{person.firstName}</span> <em>{person.lastName}</em>
           </h1>
           <div className={styles.intro} data-intro>
             <p className={styles.headline}>{person.headline}</p>

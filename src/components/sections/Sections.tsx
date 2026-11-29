@@ -149,14 +149,6 @@ export const Story = () => (
           </figcaption>
         </figure>
         <div className={styles.offDuty} data-reveal>
-          <Image
-            className={styles.offDutyPhoto}
-            src="/photos/sumit-offduty.webp"
-            alt={`${person.firstName} coding on a laptop in a red hoodie, with a cartoon gremlin on his shoulder`}
-            width={900}
-            height={882}
-            sizes="(min-width: 1200px) 30vw, 90vw"
-          />
           <div className={styles.offDutyBody}>
             <p className="label">
               <Gamepad2 size={16} strokeWidth={1.5} aria-hidden="true" /> Off-duty
@@ -183,7 +175,7 @@ export const Stack = () => (
       titleId="stack-title"
       title={
         <>
-          The <em>toolkit</em>, mapped.
+          The <span className={styles.nowrap}><em>toolkit</em>,</span> mapped.
         </>
       }
       intro="Every skill and case study, placed near the things it works with. Hover a dot to see its neighbours; click a ringed dot to open that case study."

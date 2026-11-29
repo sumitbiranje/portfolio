@@ -19,12 +19,12 @@ const SPECS: Record<Project["diagram"], Spec> = {
   },
   graph: {
     boxes: [
-      { x: 20, y: 30, w: 110, label: "Java · JDT" },
-      { x: 20, y: 95, w: 110, label: "C/C++ · t-sitter" },
-      { x: 20, y: 160, w: 110, label: "Kotlin · manif." },
-      { x: 180, y: 95, w: 120, label: "Rev. cache" },
-      { x: 345, y: 95, w: 125, label: "X-lang linker" },
-      { x: 515, y: 95, w: 105, label: "FalkorDB", tone: "accent" },
+      { x: 20, y: 30, w: 134, label: "Java · JDT" },
+      { x: 20, y: 95, w: 134, label: "C/C++ · t-sitter" },
+      { x: 20, y: 160, w: 134, label: "Kotlin · manif." },
+      { x: 198, y: 95, w: 114, label: "Rev. cache" },
+      { x: 356, y: 95, w: 122, label: "X-lang linker" },
+      { x: 520, y: 95, w: 100, label: "FalkorDB", tone: "accent" },
     ],
     links: [[0, 3], [1, 3], [2, 3], [3, 4], [4, 5]],
   },

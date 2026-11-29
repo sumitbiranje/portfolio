@@ -54,7 +54,8 @@ export const portraitShape = async (src: string, count: number, random: Random):
 
   const positions = new Float32Array(count * 3);
   const brightness = new Float32Array(count);
-  const scale = 3.5 / height;
+  // 4.1 units tall: hair to shoulders fills most of the viewport height (about 4.5 units at the hero camera)
+  const scale = 4.1 / height;
   let placed = 0;
   let attempts = 0;
   while (placed < count && attempts < count * 60) {
@@ -65,13 +66,15 @@ export const portraitShape = async (src: string, count: number, random: Random):
     const edge = soft[index + 3] / 255; // 1 inside the subject, fading to 0 across a soft border
     if (edge < 0.04) continue;
     const luminance = (data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114) / 255;
-    const bottomFade = Math.min(1, Math.max(0, (1 - y / height) / 0.28));
-    const weight = (0.06 + Math.pow(luminance, 1.4) * 1.05) * Math.pow(edge, 1.6) * bottomFade;
+    // Fade the bottom and the left/right image borders, where the shoulders are cut off by the photo
+    const bottomFade = Math.min(1, Math.max(0, (1 - y / height) / 0.14));
+    const sideFade = Math.min(1, x / (width * 0.12), (width - x) / (width * 0.12));
+    const weight = (0.11 + Math.pow(luminance, 1.4) * 1.0) * Math.pow(edge, 1.6) * bottomFade * sideFade;
     if (random() > weight) continue;
     // Near the edge, scatter particles outward a little so the border feathers like smoke
     const scatter = (1 - edge) * 0.22;
     positions[placed * 3] = (x - width / 2) * scale + (random() - 0.5) * scatter;
-    positions[placed * 3 + 1] = -(y - height / 2) * scale + 0.4 + (random() - 0.5) * scatter;
+    positions[placed * 3 + 1] = -(y - height / 2) * scale - 0.15 + (random() - 0.5) * scatter;
     positions[placed * 3 + 2] = (luminance - 0.5) * 0.25 + (random() - 0.5) * scatter;
     brightness[placed] = luminance * (0.35 + 0.65 * edge);
     placed += 1;

@@ -27,15 +27,21 @@ const DESKTOP_LAYOUT: ShapeLayout[] = [
   { x: 0, y: 0, alpha: 0.45, scale: 1.05 },
   { x: 1.9, y: 0, alpha: 0.6, scale: 0.9 },
   { x: -0.3, y: 0, alpha: 0.45, scale: 0.95 },
-  { x: 1.9, y: 0, alpha: 0.6, scale: 0.9 },
+  // Stack section: the skill atlas is the visual, so the particles fade out there
+  { x: 1.9, y: 0, alpha: 0, scale: 0.9 },
   { x: -1.7, y: -0.3, alpha: 0.45, scale: 0.9 },
 ];
 
+const STACK_SHAPE = 6;
+// Matches the hero's two-column breakpoint ($bp-md)
+const SPLIT_HERO_MIN_WIDTH = 900;
+
+// Phones: the portrait sits in the top half, above the name
 const MOBILE_LAYOUT: ShapeLayout[] = DESKTOP_LAYOUT.map((layout, index) => ({
   x: 0,
-  y: index < 2 ? 0 : 0.3,
-  alpha: index < 2 ? 1 : 0.32,
-  scale: index < 2 ? 1 : 0.8,
+  y: index === 0 ? 1.3 : index === 1 ? 0 : 0.3,
+  alpha: index < 2 ? 1 : index === STACK_SHAPE ? 0 : 0.32,
+  scale: index === 0 ? 0.78 : index === 1 ? 1 : 0.8,
 }));
 
 const TEXTURE_WIDTH = 256;
@@ -63,6 +69,7 @@ export class ParticleScene {
   private running = false;
   private target = 0;
   private current = 0;
+  private portraitX = 0;
   private layout: ShapeLayout[];
   private mouse = new THREE.Vector2(99, 99);
   private mouseTarget = new THREE.Vector2(99, 99);
@@ -217,8 +224,8 @@ export class ParticleScene {
     const mix = shapeA === last ? 0 : this.current - shapeA;
 
     // Blend per-shape layout so the object glides to its spot for each section
-    const from = this.layout[shapeA];
-    const to = this.layout[shapeB];
+    const from = this.layoutAt(shapeA);
+    const to = this.layoutAt(shapeB);
     const lerp = (a: number, b: number) => a + (b - a) * mix;
     const scale = lerp(from.scale, to.scale);
     this.group.position.set(lerp(from.x, to.x), lerp(from.y, to.y), 0);
@@ -249,6 +256,13 @@ export class ParticleScene {
     this.renderer.render(this.scene, this.camera);
   }
 
+  // On wide screens the portrait sits in the right half of the hero, next to the name
+  private layoutAt(index: number): ShapeLayout {
+    const layout = this.layout[index];
+    if (index !== 0 || this.portraitX === 0) return layout;
+    return { ...layout, x: this.portraitX };
+  }
+
   private resize() {
     const { canvas } = this.options;
     const width = canvas.clientWidth;
@@ -258,6 +272,8 @@ export class ParticleScene {
     this.camera.aspect = width / height;
     this.camera.position.z = this.camera.aspect < 0.8 ? 8.4 : 6.2;
     this.camera.updateProjectionMatrix();
+    const visibleHeight = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.position.z;
+    this.portraitX = width >= SPLIT_HERO_MIN_WIDTH ? (visibleHeight * this.camera.aspect) / 4 : 0;
   }
 
   dispose() {

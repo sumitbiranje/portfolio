@@ -1,0 +1,64 @@
+@use "tokens" as *;
+
+.track {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bar {
+  --progress: 0;
+  position: relative;
+  height: 100%;
+  transform: scaleX(var(--progress));
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-soft) 55%, var(--signal) 100%);
+  background-size: 200% 100%;
+  box-shadow:
+    0 0 12px rgba(61, 91, 255, 0.7),
+    0 0 2px rgba(198, 255, 61, 0.6);
+  animation: flow 3.2s linear infinite;
+  will-change: transform;
+  // Light sweeping along the filled part
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+    background-size: 30% 100%;
+    background-repeat: no-repeat;
+    animation: sweep 2.4s $ease-out infinite;
+    mix-blend-mode: overlay;
+  }
+  html[data-motion="off"] & {
+    animation: none;
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-position: -30% 0;
+  }
+  to {
+    background-position: 130% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar::after {
+    animation: none;
+  }
+}

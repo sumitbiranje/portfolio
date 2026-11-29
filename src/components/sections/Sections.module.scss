@@ -296,14 +296,6 @@
   overflow: hidden;
 }
 
-.offDutyPhoto {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 11;
-  object-fit: cover;
-  object-position: center 35%;
-}
-
 .offDutyBody {
   display: grid;
   gap: 12px;
@@ -405,4 +397,8 @@
   .stack {
     margin-top: 12px;
   }
+}
+
+.nowrap {
+  white-space: nowrap;
 }
