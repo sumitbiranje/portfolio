@@ -30,7 +30,7 @@ export const links = {
 
 export const stats = [
   { value: 5, suffix: "+", label: "Years shipping software at KPIT" },
-  { value: 5, suffix: "", label: "Production AI systems built" },
+  { value: 6, suffix: "", label: "Production AI systems built" },
   { value: 7, suffix: "", label: "Specialised agents in one reviewer" },
   { value: 6, suffix: "+", label: "Languages parsed into one graph" },
 ] as const;
@@ -91,14 +91,20 @@ export type Project = {
   outcome: string;
   reuse: string;
   stack: string[];
-  diagram: "selection" | "graph" | "trace" | "review" | "feasibility";
-  repo: string;
+  diagram: "selection" | "graph" | "trace" | "review" | "feasibility" | "agentgate" | "generation";
+  // GitHub repo: full code for open-source projects, an architecture case study otherwise
+  repo?: string;
+  // "open-source" projects link to runnable code; the rest are redrawn case studies of work projects
+  kind: "case-study" | "open-source";
+  // Optional screenshot shown on the project page
+  image?: { src: string; alt: string; width: number; height: number };
 };
 
 export const projects: Project[] = [
   {
     slug: "regression-test-selection",
     repo: "https://github.com/sumitbiranje/ai-regression-test-selection",
+    kind: "case-study",
     index: "01",
     title: "AI-Assisted Regression Platform",
     tagline: "Two builds in, what changed and what to re-test out, with evidence for every claim.",
@@ -120,6 +126,7 @@ export const projects: Project[] = [
   {
     slug: "code-knowledge-graph",
     repo: "https://github.com/sumitbiranje/code-knowledge-graph",
+    kind: "case-study",
     index: "02",
     title: "Codebase → Knowledge Graph",
     tagline: "One precise graph per build, from Java apps down to native and hardware-abstraction code.",
@@ -140,6 +147,7 @@ export const projects: Project[] = [
   {
     slug: "requirement-traceability",
     repo: "https://github.com/sumitbiranje/requirement-traceability-agent",
+    kind: "case-study",
     index: "03",
     title: "Requirement ⇄ Code Traceability",
     tagline: "Agents that map a change to the requirements it affects, and requirements to the code that implements them.",
@@ -158,9 +166,60 @@ export const projects: Project[] = [
     diagram: "trace",
   },
   {
+    slug: "test-case-generation",
+    kind: "case-study",
+    index: "04",
+    title: "Spec → Test Case Generation Agent",
+    tagline: "A requirement specification in, a validated, traceable manual test suite out, in one unattended run.",
+    challenge:
+      "Writing manual test cases from large requirement specifications took days, missed conditions, varied in style from writer to writer and rarely traced back to the exact requirement text. Supporting documents (tool guides, screen mock-ups, signal lists, release notes) and team writing guidelines had to be cross-read by hand.",
+    approach: [
+      "Prepare every document with scripts first: text extraction from PDF, Word, Excel, PowerPoint and images, a structural outline per file, and section-aligned work plans that skip history, contents and glossary sections.",
+      "Run specialised sub-agents in parallel waves, one per role: requirement analysis, supporting facts and guideline rules, gap cross-check, scenario design and test case writing. The main agent only coordinates and passes file paths, never document content.",
+      "Give each sub-agent a compact context pack with only its requirements and the facts, gaps and guidelines that apply. The main requirement is the only source of behaviour; anything undocumented becomes a gap, never an invented value.",
+      "Enforce quality mechanically: JSON Schema validation, about a dozen scripted rules (verbatim quotes, numbered single-action steps, vague-wording and number checks, guideline-forbidden phrases), a true and a false scenario for every condition, and duplicate-step detection.",
+      "Review meaning with an LLM against fixed rules, repair in up to three rounds and re-review only the changed cases, then report progress live in a web app where people upload documents by role and download results.",
+    ],
+    outcome:
+      "A multi-page specification becomes a consistent, traceable test suite in minutes instead of days. Every test case cites its source requirement word for word, and gaps and conflicts are surfaced for a person to decide.",
+    reuse:
+      "Any spec-heavy team: the same pattern (scripts for structure, focused sub-agents for judgement, gates before output) fits test design, compliance checklists and requirements review.",
+    stack: ["Python", "Multi-agent + skills", "JSON Schema", "Node.js", "React", "Server-Sent Events"],
+    diagram: "generation",
+  },
+  {
+    slug: "agentgate",
+    repo: "https://github.com/sumitbiranje/agentgate",
+    kind: "open-source",
+    index: "05",
+    title: "agentgate: Regression Testing for AI Agents",
+    tagline: "Catch the prompt change that breaks your agent before it merges, not after a customer finds it.",
+    challenge:
+      "Agents are non-deterministic, they fail in behaviour (wrong tool, skipped lookup, leaked data) while the final answer still looks fine, and cost and latency are part of correctness. Eval tools score runs, but comparing two versions over repeated runs and turning that into a merge-blocking exit code is usually left to you.",
+    approach: [
+      "Score recorded agent runs (its own JSONL, OpenTelemetry GenAI spans or Langfuse exports) instead of re-running the agent, so a 100-run suite scores in about half a second and costs nothing.",
+      "Check behaviour with 12 deterministic check types (tool order, tool-argument schemas, forbidden tools and content, output schema, step, token, cost and latency budgets) plus Python plugins.",
+      "Use an LLM judge only for what needs judgement, with rubric-based structured output and verdicts cached by content hash, so CI replays the same verdicts with no API key.",
+      "Compare a candidate against a baseline over repeated runs: pass@k and pass^k, a Fisher exact test per case, a bootstrap confidence interval for the suite, and an honest 'flaky' label when the evidence is weak.",
+      "Gate the merge: no new failures on critical cases, limits on pass-rate drop, cost, p95 latency and tokens, mapped to exit codes, with terminal, Markdown, JSON and HTML reports and a reusable GitHub Action.",
+    ],
+    outcome:
+      "In the demo, a 'be extra helpful' prompt change dropped the pass rate from 96% to 78%, raised cost by 28% and broke a critical refund-policy case in 5 of 5 runs. agentgate failed the build and named each problem. A cost-saving change passed every gate. 136 tests, 97% coverage, strict typing.",
+    reuse: "Any team shipping agents: put a regression gate in CI so prompt, model and tool changes are compared with the current version before they merge.",
+    stack: ["Python", "LLM-as-judge", "OpenTelemetry", "GitHub Actions", "Pydantic", "Statistics"],
+    diagram: "agentgate",
+    image: {
+      src: "/projects/agentgate-report.webp",
+      alt: "agentgate HTML report comparing a baseline with a bad change: gates failed, pass rate down 18 points, regressed and flaky cases listed",
+      width: 1600,
+      height: 1427,
+    },
+  },
+  {
     slug: "multi-agent-test-reviewer",
     repo: "https://github.com/sumitbiranje/multi-agent-test-case-reviewer",
-    index: "04",
+    kind: "case-study",
+    index: "06",
     title: "7-Agent Test Case Reviewer",
     tagline: "Replacing slow peer review with seven specialised AI reviewers.",
     challenge:
@@ -178,7 +237,8 @@ export const projects: Project[] = [
   {
     slug: "automation-feasibility",
     repo: "https://github.com/sumitbiranje/automation-feasibility-analyzer",
-    index: "05",
+    kind: "case-study",
+    index: "07",
     title: "Automation Feasibility Analyzer",
     tagline: "Which manual tests are worth automating? A verdict, with reasoning.",
     challenge:
@@ -274,4 +334,6 @@ export const atlasProjects: Array<{ slug: string; label: string; family: AtlasFa
   { slug: "requirement-traceability", label: "Requirement ⇄ code", family: "agents", x: 0.08, y: 0.12 },
   { slug: "multi-agent-test-reviewer", label: "7-agent reviewer", family: "agents", x: -0.36, y: -0.02 },
   { slug: "automation-feasibility", label: "Feasibility analyzer", family: "engineering", x: -0.1, y: -0.2 },
+  { slug: "agentgate", label: "agentgate (open source)", family: "engineering", x: 0.32, y: -0.84 },
+  { slug: "test-case-generation", label: "Spec → test cases", family: "agents", x: -0.84, y: 0.02 },
 ];

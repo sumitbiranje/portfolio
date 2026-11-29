@@ -50,6 +50,28 @@ const SPECS: Record<Project["diagram"], Spec> = {
     ],
     links: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 4], [4, 5]],
   },
+  agentgate: {
+    boxes: [
+      { x: 20, y: 40, w: 120, label: "Agent traces" },
+      { x: 20, y: 150, w: 120, label: "Suite + gates" },
+      { x: 185, y: 40, w: 130, label: "Fixed checks" },
+      { x: 185, y: 150, w: 130, label: "Judge · cached" },
+      { x: 360, y: 95, w: 125, label: "Base vs cand.", tone: "accent" },
+      { x: 525, y: 95, w: 95, label: "CI gate", tone: "signal" },
+    ],
+    links: [[0, 2], [0, 3], [1, 2], [2, 4], [3, 4], [4, 5]],
+  },
+  generation: {
+    boxes: [
+      { x: 15, y: 40, w: 135, label: "Requirement spec" },
+      { x: 15, y: 150, w: 135, label: "Guides + docs" },
+      { x: 180, y: 95, w: 130, label: "Outline · split" },
+      { x: 350, y: 40, w: 130, label: "Sub-agents", tone: "accent" },
+      { x: 350, y: 150, w: 130, label: "Gates · review" },
+      { x: 520, y: 95, w: 100, label: "Test suite", tone: "signal" },
+    ],
+    links: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5]],
+  },
   feasibility: {
     boxes: [
       { x: 20, y: 40, w: 110, label: "Manual tests" },

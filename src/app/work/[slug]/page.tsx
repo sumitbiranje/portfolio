@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -29,6 +30,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const project = findProject(slug);
   if (!project) notFound();
 
+  const isOpenSource = project.kind === "open-source";
   const position = projects.indexOf(project);
   const next = projects[(position + 1) % projects.length];
 
@@ -41,7 +43,8 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
         <header className={styles.header}>
           <span className="label" data-scramble>
-            Quest {project.index} / 05 · Case study
+            Quest {project.index} / {String(projects.length).padStart(2, "0")} ·{" "}
+            {isOpenSource ? "Open source" : "Case study"}
           </span>
           <h1 className={styles.title} data-split>
             {project.title}
@@ -54,21 +57,45 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <a href={project.repo} className={styles.repoButton} target="_blank" rel="noopener noreferrer" data-reveal>
-            <GithubIcon size={18} />
-            <span>
-              <strong>Full case study on GitHub</strong>
-              <small>Architecture, pipeline and design decisions</small>
-            </span>
-            <ArrowUpRight size={18} aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
+          {project.repo && (
+            <a href={project.repo} className={styles.repoButton} target="_blank" rel="noopener noreferrer" data-reveal>
+              <GithubIcon size={18} />
+              <span>
+                <strong>{isOpenSource ? "Source code on GitHub" : "Full case study on GitHub"}</strong>
+                <small>
+                  {isOpenSource
+                    ? "MIT licence: code, tests, demo and design decisions"
+                    : "Architecture, pipeline and design decisions"}
+                </small>
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
         </header>
 
         <figure className={styles.figure} data-reveal>
           <Diagram type={project.diagram} title={project.title} />
-          <figcaption className="label">Redrawn architecture. No confidential code, data or client details.</figcaption>
+          <figcaption className="label">
+            {isOpenSource
+              ? "Architecture overview. The full code is on GitHub."
+              : "Redrawn architecture. No confidential code, data or client details."}
+          </figcaption>
         </figure>
+
+        {project.image && (
+          <figure className={styles.shot} data-reveal>
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              width={project.image.width}
+              height={project.image.height}
+              sizes="(min-width: 1200px) 70vw, 100vw"
+              quality={85}
+            />
+            <figcaption className="label">Real output from the demo run</figcaption>
+          </figure>
+        )}
 
         <div className={styles.body}>
           <section className={styles.block} data-reveal>

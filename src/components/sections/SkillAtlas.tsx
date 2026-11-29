@@ -503,7 +503,7 @@ export const SkillAtlas = () => {
           ref={canvasRef}
           className={styles.canvas}
           role="img"
-          aria-label="Skill atlas: Sumit's skills and five case studies arranged by topic. The list view below has the same content."
+          aria-label="Skill atlas: Sumit's skills and project case studies arranged by topic. The list view below has the same content."
         />
         {hovered && tooltip && (
           <div className={styles.tooltip} style={{ left: tooltip.x, top: tooltip.y }} role="status">

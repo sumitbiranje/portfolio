@@ -6,6 +6,10 @@ import { GithubIcon } from "@/components/ui/BrandIcons";
 import { SectionHead } from "@/components/ui/SectionHead";
 import styles from "./Work.module.scss";
 
+const TOTAL = String(projects.length).padStart(2, "0");
+const WORK_COUNT = projects.filter((project) => project.kind === "case-study").length;
+const COUNT_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
 // Full-width project rows: copy on one side, the architecture diagram on the other, alternating
 export const Work = () => (
   <section id="work" className={`container ${styles.work}`} aria-labelledby="work-title">
@@ -16,10 +20,10 @@ export const Work = () => (
       titleId="work-title"
       title={
         <>
-          Five AI systems. <em>Shipped.</em>
+          {COUNT_WORDS[projects.length] ?? projects.length} AI systems. <em>Shipped.</em>
         </>
       }
-      intro="Built at KPIT Technologies. Shown as redrawn architecture, with no confidential code, data or client names."
+      intro={`${COUNT_WORDS[WORK_COUNT] ?? WORK_COUNT} built at KPIT Technologies, shown as redrawn architecture with no confidential code, data or client names. Open-source projects link to the full code.`}
     />
     <ol className={styles.list}>
       {projects.map((project) => (
@@ -29,7 +33,8 @@ export const Work = () => (
               <span className={styles.number} aria-hidden="true">
                 {project.index}
               </span>
-              <span className="label">Quest {project.index} / 05</span>
+              <span className="label">Quest {project.index} / {TOTAL}</span>
+              {project.kind === "open-source" && <span className={styles.badge}>Open source</span>}
             </div>
             <h3 className={styles.title}>{project.title}</h3>
             <p className={styles.tagline}>{project.tagline}</p>
@@ -44,10 +49,13 @@ export const Work = () => (
                 Read case study <ArrowUpRight size={16} aria-hidden="true" />
                 <span className="sr-only">: {project.title}</span>
               </Link>
-              <a href={project.repo} className={styles.repo} target="_blank" rel="noopener noreferrer">
-                <GithubIcon size={15} /> Architecture on GitHub
-                <span className="sr-only">: {project.title} (opens in a new tab)</span>
-              </a>
+              {project.repo && (
+                <a href={project.repo} className={styles.repo} target="_blank" rel="noopener noreferrer">
+                  <GithubIcon size={15} />{" "}
+                  {project.kind === "open-source" ? "Source code on GitHub" : "Architecture on GitHub"}
+                  <span className="sr-only">: {project.title} (opens in a new tab)</span>
+                </a>
+              )}
             </div>
           </div>
           <div className={styles.frame}>

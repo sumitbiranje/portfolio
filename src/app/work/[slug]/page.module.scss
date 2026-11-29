@@ -163,3 +163,16 @@
     transform: scale(0.98);
   }
 }
+
+.shot {
+  display: grid;
+  gap: 14px;
+  padding: clamp(10px, 1.6vw, 18px);
+  @include glass;
+  border-radius: 20px;
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+}
